@@ -239,7 +239,7 @@ let dates = parisDates(), day = 0, current = "Orages";
 let connected = false, map = null, unsubscribe = [];
 const data = {}, sectors = {}, selection = new Set();
 
-const levelOf = (phenom,key) => !data[dates[day]]?.publishedAt ? 0 : Number(data[dates[day]][phenom]?.[key] ?? 1);
+const levelOf = (phenom,key) => !data[dates[day]] ? 0 : Number(data[dates[day]][phenom]?.[key] ?? 1);
 const dayName = () => `${day ? "demain" : "aujourd'hui"} (${longDate(dates[day])})`;
 
 function message(text, isError){
@@ -284,7 +284,7 @@ function render(){
   document.querySelectorAll(".day").forEach(b=>{
     const d = Number(b.dataset.day);
     b.setAttribute("aria-pressed", d === day);
-    b.querySelector("small").textContent = longDate(dates[d]) + (data[dates[d]] && !data[dates[d]].publishedAt ? " · non publiée" : "");
+    b.querySelector("small").textContent = longDate(dates[d]);
   });
   document.querySelectorAll(".tab").forEach(b=> b.setAttribute("aria-pressed", b.dataset.phenom === current));
 
@@ -310,7 +310,7 @@ function render(){
   $("count").textContent = selection.size ? `(${selection.size} sélectionné${selection.size > 1 ? "s" : ""})` : "";
   document.querySelectorAll(".level").forEach(b=> b.disabled = !ready || !selection.size);
   $("green").disabled = !ready;
-  $("copy").disabled = !ready || !data[dates[0]]?.publishedAt;
+  $("copy").disabled = !ready || !data[dates[0]];
 }
 
 /* ---------- Publication ---------- */
@@ -327,7 +327,6 @@ async function publish(action, success){
 
 function apply(level){
   const date = dates[day];
-  if(!data[date].publishedAt && !confirm(`Première publication pour ${dayName()}.\nTous les secteurs et phénomènes non renseignés apparaîtront en VERT. Continuer ?`)) return;
   const changes = {publishedAt: serverTimestamp()};
   selection.forEach(key => changes[`${current}/${key}`] = level);
   publish(()=> update(ref(db,"vigilances/"+date), changes),
